@@ -63,7 +63,12 @@ def gemini_draft(prompt):
         json={"contents": [{"parts": [{"text": prompt}]}]},
         timeout=20,
     )
-    r.raise_for_status()
+    if not r.ok:
+        try:
+            detail = r.json()["error"]["message"]
+        except Exception:
+            detail = r.text[:150]
+        raise RuntimeError(f"Gemini {r.status_code}: {detail}")
     return r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
 
 def anthropic_draft(prompt):
@@ -100,7 +105,8 @@ def ai_draft(idea, platform):
             raise ValueError("empty response")
         return text[:limit], provider
     except Exception as e:
-        return rule_based_draft(idea, platform), f"fallback ({type(e).__name__})"
+        reason = re.sub(r"[<>&]", "", f"{type(e).__name__}: {e}")[:160]
+        return rule_based_draft(idea, platform), f"fallback ({reason})"
 
 
 LITTLE_RESERVED = re.compile(r"[\\|{}@\[\]()<>*_~]|#(?!\w)")
