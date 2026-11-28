@@ -56,7 +56,7 @@ def build_prompt(idea, platform):
 
 def gemini_draft(prompt):
     """Calls the Gemini API (has a free tier). Needs GEMINI_API_KEY."""
-    model = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+    model = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
     r = requests.post(
         f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
         headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"], "Content-Type": "application/json"},
@@ -163,8 +163,8 @@ async function draft(){
   const d=await r.json(); const out=document.getElementById('out'); out.innerHTML='';
   if(d.error){out.innerText=d.error;return;}
   for(const [p,v] of Object.entries(d.drafts)){
-    out.innerHTML+=`<h4>${p} (${v.source})</h4><textarea id="t-${p}" rows="6" style="width:100%"></textarea>
-    <button onclick="approve('${p}')">Approve & post</button> <span id="s-${p}"></span>`;
+    out.insertAdjacentHTML('beforeend',`<h4>${p} (${v.source})</h4><textarea id="t-${p}" rows="6" style="width:100%"></textarea>
+    <button onclick="approve('${p}')">Approve & post</button> <span id="s-${p}"></span>`);
     document.getElementById('t-'+p).value=v.text;
   }
 }
